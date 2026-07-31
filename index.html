@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceren için ♥</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;
+    display:flex;align-items:center;justify-content:center}
+  canvas{background:#000}
+  #start{position:fixed;inset:0;background:#000;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;z-index:10}
+  #start .k{font:60px Arial;color:#ff69b4;animation:pulse 1.2s infinite}
+  #start .t{font:italic 20px Arial;color:#ffd1dc;margin-top:20px}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+</style>
+</head>
+<body>
+<div id="start"><div class="k">♥</div><div class="t">Kalbe dokun...</div></div>
+<canvas id="c" width="800" height="800"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/800,innerHeight/800);
+  cv.style.width=800*s+'px';cv.style.height=800*s+'px';}
+fit();addEventListener('resize',fit);
+
+const bg=document.createElement('canvas');bg.width=800;bg.height=800;
+const b=bg.getContext('2d');b.fillStyle='#000';b.fillRect(0,0,800,800);
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const P=(x,y)=>[400+x,400-y];
+const rnd=(a,c)=>a+Math.random()*(c-a);
+
+function heart(a,s,dy=0){
+  const x=16*Math.pow(Math.sin(a),3)*s;
+  const y=(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*s+dy;
+  return P(x,y);
+}
+function txt(c,s,x,y,size,col,st=''){
+  c.fillStyle=col;c.font=st+' '+size+'px Arial';
+  c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y);
+}
+function render(d){ctx.clearRect(0,0,800,800);ctx.drawImage(bg,0,0);if(d)d();}
+
+async function daktilo(s,y,size,col,bekle=70){
+  for(let i=1;i<=s.length;i++){
+    render(()=>txt(ctx,s.slice(0,i),400,y,size,col,'italic'));
+    await sleep(bekle);
+  }
+}
+
+async function main(){
+  // SAHNE 1: Şiirsel açılış
+  const acilis=["Bir yıldız kaydı...","Herkes dilek tuttu. Ben hariç.",
+    "Benim dileğim gerçekleşmişti.","Çünkü senin yanındaydım."];
+  for(const s of acilis){await daktilo(s,400,30,'#ffd1dc');
+    await sleep(1400);render();}
+  await sleep(500);
+
+  // SAHNE 2: Yıldızlı gökyüzü
+  for(let i=0;i<55;i++){
+    const x=rnd(-380,380),y=rnd(-300,300);
+    if(Math.abs(x)<270&&y>-300&&y<150)continue;
+    const[px,py]=P(x,y);
+    b.fillStyle=['#ffffff','#fffacd','#e6e6fa'][Math.floor(rnd(0,3))];
+    b.beginPath();b.arc(px,py,rnd(1,2.5),0,7);b.fill();
+  }
+  render();
+  await daktilo("Gökyüzüne ne zaman baksam...",70,20,'#b0a8c9');
+  await sleep(1400);render();
+  await daktilo("...tüm yıldızlar bana seni anlatıyor.",70,20,'#b0a8c9');
+  await sleep(1400);render();
+
+  // SAHNE 3: Yıldız tozları kalbi oluşturuyor
+  const N=40,parts=[];
+  for(let i=0;i<N;i++){
+    const[hx,hy]=heart(i*2*Math.PI/N,13,-20);
+    parts.push([rnd(0,800),rnd(0,800),hx,hy]);
+  }
+  const grad=['#ffffff','#ffe4ec','#ffc0cb','#ff9ec7','#ff69b4','#ff1493'];
+  for(let s=1;s<=30;s++){
+    const f=s/30,col=grad[Math.min(5,Math.floor(f*6))];
+    render(()=>{ctx.fillStyle=col;
+      for(const[sx,sy,hx,hy]of parts){
+        ctx.beginPath();
+        ctx.arc(sx+(hx-sx)*f,sy+(hy-sy)*f,4.5,0,7);ctx.fill();}});
+    await sleep(40);
+  }
+
+  // SAHNE 4: Büyük kalp (yazılardan)
+  b.fillStyle='#4a0e1e';b.beginPath();
+  for(let i=0;i<=80;i++){const[px,py]=heart(i*2*Math.PI/80,7,-20);
+    i?b.lineTo(px,py):b.moveTo(px,py);}
+  b.fill();
+  const renkler=['#ff1493','#ff69b4','#ff9ec7','#ffd1dc'],katman=[11,13,15,17];
+  for(let k=0;k<4;k++){
+    for(let i=0;i<80;i++){
+      const[px,py]=heart(i*2*Math.PI/80,katman[k]);
+      if(i%5==0)txt(b,'♥',px,py,16,renkler[k],'bold');
+      else txt(b,'I love you',px,py,11,renkler[k],'bold');
+      if(i%4==0){render();await sleep(12);}
+    }
+  }
+  render();
+
+  // SAHNE 5: İsmin taç giyme töreni
+  await daktilo("iyi ki varsın",370,20,'#ffd9e6');
+  await sleep(1200);render();
+  const isim="Benim Cerenim";
+  for(let i=1;i<=isim.length;i++){
+    render(()=>{
+      txt(ctx,isim.slice(0,i),400,455,44,'#ffffff','bold');
+      ctx.fillStyle='#fff8dc';
+      for(let s=0;s<5;s++)
+        txt(ctx,'✦',rnd(250,550),rnd(380,520),15,'#fff8dc');
+    });
+    await sleep(220);
+  }
+  txt(b,'── ✦ ──',400,398,20,'#ffb6c1','bold');
+  txt(b,'── ♥ ──',400,505,20,'#ffb6c1','bold');
+  await sleep(1000);
+
+  // SAHNE 6: Final — akan aşk sözleri
+  const halka="  BENİM CERENİM  ♥  İYİ Kİ VARSIN  ♥",n=halka.length;
+  const sozler=["Kimisi şehre benzer, kimi eve.","Sen bana ev gibisin.",
+    "Aşk; birine bakıp evreni görmektir.",
+    "Ben sana baktım ve anladım evrenimin sen olduğunu.",
+    "Yıldızlar kayar, mevsimler geçer...",
+    "...ama sana olan aşkım hep kalır.",
+    "İyi ki kaydın hayatıma, yıldızım."];
+  const isilti=['#ffffff','#fff0f5','#ffe4ec','#ffd9e6','#ffe4ec','#fff0f5'];
+  let kare=0,kayan=null;
+
+  function sahne(soz,adim){
+    render(()=>{
+      // Dönen yazı halkası
+      ctx.fillStyle='#ff85c2';
+      for(let i=0;i<n;i++){
+        const a=(kare*3+i*360/n)*Math.PI/180;
+        txt(ctx,halka[i],400+315*Math.cos(a),430-255*Math.sin(a),
+            17,'#ff85c2','bold');
+      }
+      // Işıldayan isim
+      txt(ctx,"Benim Cerenim",400,455,44,isilti[kare%6],'bold');
+      // Alttaki söz
+      if(soz)txt(ctx,soz.slice(0,adim+1),400,730,19,'#e6d5f0','italic');
+      // Kayan yıldız
+      if(kare%40==20)kayan={x:rnd(100,500),y:rnd(120,220),t:0};
+      if(kayan){
+        for(let k=0;k<6;k++){
+          ctx.globalAlpha=1-k*0.15;ctx.fillStyle='#fffacd';
+          ctx.beginPath();
+          ctx.arc(kayan.x+kayan.t*10-k*10,kayan.y+kayan.t*5-k*5,3.5-k*0.5,0,7);
+          ctx.fill();
+        }
+        ctx.globalAlpha=1;
+        if(++kayan.t>12)kayan=null;
+      }
+    });
+    kare++;
+  }
+
+  for(const soz of sozler){
+    for(let adim=0;adim<Math.max(22,soz.length+6);adim++){
+      sahne(soz,adim);await sleep(90);
+    }
+    await sleep(800);
+  }
+
+  // Kapanış — sonsuz döngü
+  while(true){
+    render(()=>{
+      ctx.fillStyle='#ff85c2';
+      for(let i=0;i<n;i++){
+        const a=(kare*2+i*360/n)*Math.PI/180;
+        txt(ctx,halka[i],400+315*Math.cos(a),430-255*Math.sin(a),
+            17,'#ff85c2','bold');
+      }
+      txt(ctx,"Benim Cerenim",400,455,44,isilti[kare%6],'bold');
+      txt(ctx,"Seni Seviyorum, Cerenim ♥",400,730,26,'#ff69b4','bold');
+    });
+    kare++;await sleep(100);
+  }
+}
+
+document.getElementById('start').addEventListener('click',function(){
+  this.remove();main();
+});
+</script>
+</body>
+</html>
